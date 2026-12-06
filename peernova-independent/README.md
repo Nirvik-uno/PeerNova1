@@ -18,15 +18,22 @@ PeerNova is a campus peer-to-peer skill exchange platform. This is a standalone 
 
 - Frontend: React 18, Vite, React Router, Axios, Lucide icons.
 - Backend: Node.js 20+, Express, Mongoose, MongoDB Atlas, JWT, bcryptjs.
-- Deployment: single Node service serving the built React app and `/api` endpoints (Railway-compatible).
+- Deployment: one Node service serving the built React app and `/api` endpoints.
 
-## Local setup (Windows / macOS / Linux)
+## Repository layout and local setup
+
+The source is in the `peernova-independent/` directory of the private GitHub repository `Nirvik-uno/PeerNova1`. For local development, clone the repo and enter that folder:
+
+```bash
+git clone https://github.com/Nirvik-uno/PeerNova1.git
+cd PeerNova1/peernova-independent
+```
 
 1. Install Node.js 20 or newer.
 2. Copy `.env.example` to `backend/.env`.
-3. Set `MONGO_URI` to your own MongoDB Atlas connection string. Use a new database password; do not reuse a credential that was previously shown in a screenshot.
+3. Set `MONGO_URI` to your own MongoDB connection string. Use a new database password; do not reuse a credential that was previously shown in a screenshot.
 4. Generate separate long random values for `JWT_SECRET` and `ACCOUNT_MIGRATION_KEY`.
-5. From the repository root:
+5. From `peernova-independent/` run:
 
 ```bash
 npm install
@@ -42,28 +49,26 @@ npm run build
 npm start
 ```
 
-The Express service then serves the frontend from `frontend/dist` and the API from `/api`.
-
 ## Environment variables
 
 | Variable | Required | Purpose |
 |---|---:|---|
-| `MONGO_URI` | yes | MongoDB Atlas connection string |
+| `MONGO_URI` | yes | MongoDB connection string |
 | `JWT_SECRET` | yes | JWT signing secret (32+ random characters recommended) |
 | `ACCOUNT_MIGRATION_KEY` | only for account import | One-time migrated-account claim secret |
 | `PORT` | no | Server port; hosting providers set this automatically |
 | `NODE_ENV` | no | Set to `production` in hosting |
 | `JWT_EXPIRES_IN` | no | Token lifetime; defaults to `7d` |
 | `CLIENT_URL` | no | Optional comma-separated CORS origins when hosting frontend separately |
-| `VITE_API_URL` | no | Optional API URL only if frontend is hosted separately; leave unset for the single-service deployment |
+| `VITE_API_URL` | no | Optional API URL only if frontend is hosted separately; leave unset for single-service deployment |
 
 Never commit `backend/.env`, production secrets, or the private migration export.
 
-## Data migration from the current Floot PeerNova database
+## Data migration from Floot
 
-A live read-only inspection was performed on 2026-12-07. The source database held one account (an admin) and no skill/request/review/notification/profile rows. There were no password hashes or active sessions available to transfer. The matching private account export is provided separately as `peernova-floot-export.json`.
+A read-only inspection was performed on 2026-12-07. The source database held one account (an admin) and no skill, request, review, notification or profile rows. There were no password hashes or active sessions available to transfer. The matching private account export is provided separately; it is not stored in this repository.
 
-See [`migration/IMPORT_FROM_FLOOT.md`](migration/IMPORT_FROM_FLOOT.md). Import using:
+See [`migration/IMPORT_FROM_FLOOT.md`](migration/IMPORT_FROM_FLOOT.md). Run the importer from the project root:
 
 ```bash
 npm run import:floot
@@ -73,24 +78,19 @@ Set `FLOOT_EXPORT_FILE` if the JSON file is stored in a different location. Impo
 
 ## Deploy on Railway
 
-The app is structured as one root service, which makes the first deployment simpler: Railway builds the Vite app and the Express server serves it from one public HTTPS origin.
+The independent source is in `Nirvik-uno/PeerNova1` under `peernova-independent/`. A Railway project named `PeerNova` has already been created.
 
-1. Put this folder in a **private GitHub repository**. Keep the separate migration export out of GitHub.
-2. In Railway, create a project and choose Deploy from GitHub Repo. Connect the private repo.
-3. Use the repository root as the service root. Railway should detect the root `package.json`.
-4. Set the build command to `npm install && npm run build` and the start command to `npm start` if Railway does not detect them automatically.
-5. Add a MongoDB Atlas database (or use an existing Atlas project with a new database user and rotated password). Allow access from the hosting provider as required by your provider's current networking setup.
-6. Add these variables to the Railway app service:
-   - `MONGO_URI` — new MongoDB connection string
-   - `JWT_SECRET` — long random secret
-   - `ACCOUNT_MIGRATION_KEY` — a different long random secret
-   - `NODE_ENV` = `production`
-   - `JWT_EXPIRES_IN` = `7d`
-7. Deploy and check `/api/health`, registration, login, skill publishing, request flow and notifications.
-8. Generate a Railway public domain in the service Networking settings. The site is reachable at that URL.
-9. To use your own domain, purchase/register it through a domain registrar you choose, add it in Railway's custom-domain settings and apply the DNS records Railway provides. Do not change DNS until the Railway deployment passes its health checks.
+1. In Railway, open the existing `PeerNova` project and create a service from the private GitHub repository `Nirvik-uno/PeerNova1`.
+2. Set the service root directory to `/peernova-independent`.
+3. Build command: `npm install && npm run build`.
+4. Start command: `npm start`. Healthcheck path: `/api/health`.
+5. Configure `MONGO_URI`, `JWT_SECRET`, `ACCOUNT_MIGRATION_KEY`, `NODE_ENV=production` and `JWT_EXPIRES_IN=7d` in the Railway service variables. Railway supplies `PORT`.
+6. Use a newly created MongoDB database and user. Rotate any database password that appeared in prior screenshots; do not put secrets in GitHub.
+7. Deploy and test `/api/health`, registration, login, skill publishing, the request workflow and notifications before moving any custom domain.
 
-Railway's official Express deployment guide covers GitHub deployment, environment variables, service networking and domain generation: https://railway.com/guides/express . Railway variables documentation: https://docs.railway.com/variables .
+The Railway project also has a MongoDB template staged but not deployed. Deploying hosted database infrastructure may incur charges; review the current Railway pricing and deployment prompt before approving it. Using MongoDB Atlas is an alternative.
+
+After the independent site passes all checks, generate a Railway domain in the service Networking settings. Add a custom domain only after testing the deployment and following the DNS records Railway provides. Keep the previous `peernova.floot.app` deployment online until the independent deployment and data import are verified.
 
 ## Security and operational notes
 
@@ -99,8 +99,4 @@ Railway's official Express deployment guide covers GitHub deployment, environmen
 - Skill editing/archiving is restricted to the owner.
 - Only mentors can accept/reject requests or schedule/complete sessions; only the learner can cancel and review a completed session.
 - Use HTTPS in production. Keep secrets in the hosting provider's variable manager.
-- Before switching the public domain, test the independent deployment thoroughly. Keep the previous `peernova.floot.app` deployment online until the new deployment has been verified and the data import is confirmed.
-
-## Important migration boundary
-
-This repository is a new, standalone implementation of the features documented by the original public reference repository. The existing Floot production app and its database are not deleted or modified by this migration package. The currently available data export contains only the single account record; there is no other source data to preserve at the export date.
+- The source repository does not contain the private export or environment values. The available Floot export contains only the single account record; there is no other source application data to preserve as of the inspection date.
