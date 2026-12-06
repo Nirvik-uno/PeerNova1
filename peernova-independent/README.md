@@ -1,6 +1,6 @@
-# PeerNova — Independent Full-Stack Application
+# PeerNova SkillBridge — Independent Full-Stack Application
 
-PeerNova is a campus peer-to-peer skill exchange platform. This is a standalone MERN application (MongoDB, Express, React, Node.js) that can be developed locally and deployed without Floot.
+PeerNova SkillBridge is a campus peer-to-peer skill exchange platform. This is a standalone MERN application (MongoDB, Express, React, Node.js) that can be developed locally and deployed without Floot.
 
 ## Features
 
@@ -12,7 +12,7 @@ PeerNova is a campus peer-to-peer skill exchange platform. This is a standalone 
 - Reviews and ratings after completed sessions.
 - In-app notifications for requests, scheduling, completion and reviews.
 - Personal dashboard, instructor profile page and basic administrator statistics.
-- Responsive PeerNova branding and accessible form states.
+- Responsive PeerNova SkillBridge branding, accessible form states and social-sharing metadata.
 
 ## Stack
 
@@ -20,9 +20,13 @@ PeerNova is a campus peer-to-peer skill exchange platform. This is a standalone 
 - Backend: Node.js 20+, Express, Mongoose, MongoDB Atlas, JWT, bcryptjs.
 - Deployment: one Node service serving the built React app and `/api` endpoints.
 
+## Live project
+
+The production application is available at **https://peernova.up.railway.app**. It is deployed independently of Floot and uses its own application service and MongoDB database.
+
 ## Repository layout and local setup
 
-The source is in the `peernova-independent/` directory of the private GitHub repository `Nirvik-uno/PeerNova1`. For local development, clone the repo and enter that folder:
+The source is in the `peernova-independent/` directory of the GitHub repository `Nirvik-uno/PeerNova1` (currently private). For local development, clone the repo and enter that folder:
 
 ```bash
 git clone https://github.com/Nirvik-uno/PeerNova1.git
@@ -88,9 +92,9 @@ The independent source is in `Nirvik-uno/PeerNova1` under `peernova-independent/
 6. Use a newly created MongoDB database and user. Rotate any database password that appeared in prior screenshots; do not put secrets in GitHub.
 7. Deploy and test `/api/health`, registration, login, skill publishing, the request workflow and notifications before moving any custom domain.
 
-The Railway project also has a MongoDB template staged but not deployed. Deploying hosted database infrastructure may incur charges; review the current Railway pricing and deployment prompt before approving it. Using MongoDB Atlas is an alternative.
+The production project currently runs a Railway application service and a Railway-hosted MongoDB service. Review current Railway usage and billing regularly; hosted infrastructure may incur charges.
 
-After the independent site passes all checks, generate a Railway domain in the service Networking settings. Add a custom domain only after testing the deployment and following the DNS records Railway provides. Keep the previous `peernova.floot.app` deployment online until the independent deployment and data import are verified.
+The live deployment currently uses `peernova.up.railway.app`. A custom domain can be attached only after the domain has been registered and its ownership verified; then add the exact DNS records supplied by Railway.
 
 ## Security and operational notes
 
