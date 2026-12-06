@@ -1,0 +1,15 @@
+{
+  "name": "peernova",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PeerNova - campus peer-to-peer skill exchange platform",
+  "workspaces": ["backend", "frontend"],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c blue,magenta \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
+    "build": "npm run build --workspace frontend",
+    "start": "npm run start --workspace backend",
+    "import:floot": "npm run import:floot --workspace backend"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

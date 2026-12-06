@@ -1,0 +1,7 @@
+import { useState } from 'react';
+import { X, Send } from 'lucide-react';
+export default function RequestModal({ skill, onClose, onSubmit, busy }) {
+  const [message, setMessage] = useState(''); const [preferredDate, setPreferredDate] = useState('');
+  if (!skill) return null;
+  return <div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}><form className="modal" onSubmit={e=>{e.preventDefault();onSubmit({skillId:skill._id,message,preferredDate:preferredDate ? new Date(preferredDate).toISOString() : undefined});}}><button type="button" className="modal-close" onClick={onClose}><X/></button><span className="eyebrow">START A LEARNING CONNECTION</span><h2>Request a session</h2><p>You're reaching out to <b>{skill.owner?.name}</b> about <b>{skill.title}</b>.</p><label>Your message<textarea required minLength="8" maxLength="1000" rows="4" value={message} onChange={e=>setMessage(e.target.value)} placeholder="Introduce yourself and share what you'd like to learn…"/></label><label>Preferred date (optional)<input type="datetime-local" value={preferredDate} onChange={e=>setPreferredDate(e.target.value)}/></label><div className="modal-actions"><button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button><button className="btn btn-primary" disabled={busy || message.trim().length<8}>{busy?'Sending…':'Send request'} <Send size={15}/></button></div></form></div>;
+}
