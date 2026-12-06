@@ -53,7 +53,7 @@ npm start
 
 | Variable | Required | Purpose |
 |---|---:|---|
-| `MONGO_URI` | yes | MongoDB connection string |
+| `MONGO_URI` | yes | MongoDB connection string |\n| `MONGO_DB_NAME` | no | Database name; defaults to `peernova` |
 | `JWT_SECRET` | yes | JWT signing secret (32+ random characters recommended) |
 | `ACCOUNT_MIGRATION_KEY` | only for account import | One-time migrated-account claim secret |
 | `PORT` | no | Server port; hosting providers set this automatically |
